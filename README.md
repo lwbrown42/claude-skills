@@ -1,4 +1,4 @@
-# lee-claude-skills
+# claude-skills
 
 Personal [Claude Code](https://claude.com/claude-code) skills.
 
