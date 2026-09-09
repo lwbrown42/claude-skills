@@ -1,5 +1,5 @@
 ---
-name: consulting-authoritative-sources
+name: cas
 description: Use when making a design, architecture, or library-API decision in a technology without deep hands-on experience — choosing a pattern, structuring a module, comparing approaches, or sanity-checking a design someone else proposed.
 ---
 
