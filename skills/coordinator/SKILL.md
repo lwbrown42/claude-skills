@@ -76,8 +76,8 @@ Slots 3 and 4 are what stop two workers writing the same file. Slot 2 is what st
 
 | Worker type | Model | Process in the kickoff |
 |---|---|---|
-| Design / decision | `opus` | `superpowers:brainstorming` **and** `/grilling` + `/domain-modeling` — both, not either. Brainstorming forces the spec/plan review; grilling settles the open decisions. Deliverable is a `*-DECISION.md`, never code. |
-| Implementation | `sonnet` | `/tdd` per change, `/code-review` on the diff before any commit. **No brainstorming** — decided designs are not reopened. |
+| Design / decision | `opus` | `superpowers:brainstorming` **and** `/grilling` + `/domain-modeling` — both, not either. Brainstorming forces the spec/plan review; grilling settles the open decisions. Deliverables are a `*-DECISION.md` and a `*-PLAN.md`, never code. |
+| Implementation | `sonnet` | `superpowers:executing-plans` against its slice of the `*-PLAN.md` — that drives `/tdd` per task; `/code-review` on the diff before any commit. **No brainstorming** — decided designs are not reopened. |
 | Mechanical / bulk | `haiku` | Direct instruction + lint. |
 
 The named tiers assume a coordinator on the top model. **The invariant is the ordering, not the names** — design > implementation > mechanical, none above the coordinator. Running lower yourself shifts the whole ladder down; it does not license a worker above you.
@@ -88,7 +88,9 @@ The named tiers assume a coordinator on the top model. **The invariant is the or
 
 `superpowers:brainstorming` on its architectural path ends by invoking `writing-plans`, which then offers the worker two ways to execute: dispatch its own subagents, or implement inline. **Both are wrong here, and the kickoff must say so** — otherwise the worker hits a hard gate with no sanctioned answer and improvises. Subagent-driven spawns a fleet the coordinator can't see, in no worktree, absent from the queue; inline turns a design worker into an implementer nobody scheduled.
 
-The third answer: **neither — the plan comes back to the coordinator, which slices it into workers.** The `*-DECISION.md` is the spec and the plan; the queue is the execution handoff.
+The third answer: **neither executes here — the plan gets persisted and comes back.** The worker writes writing-plans' output, unabridged, to `<design-dir>/<name>-PLAN.md` — every task with its files, code sketches, and verification commands — alongside the `*-DECISION.md`, and stops. Two deliverables, both swept: the DECISION.md holds why (problem, options, recommendation); the PLAN.md holds what and how. The coordinator slices the **plan** into workers, and each implementation kickoff cites its plan slice as the change list. Folding the plan into the decision doc loses the task-level detail the implementers need — the decision doc's format has no slots for it.
+
+The prohibition is on executing *without a scheduled tree*, not on the pipeline itself. A bounded worker later handed its worktree executes its own PLAN.md there — subagent-driven included, so long as every subagent works inside that one assigned worktree (this is the composition the Overview promises).
 
 ### Who implements
 
@@ -97,7 +99,7 @@ Brainstorming announces its classification before it starts. Use it — it is st
 | Classification | Who implements |
 |---|---|
 | **Spike** — a feasibility question | Nothing to implement. Take the recommendation, close the worker. |
-| **Bounded** — an existing flow, no plan doc | The same worker may continue — **after its doc clears the sweep**, not at the moment it reports. Give it a worktree then, and it keeps its design tier: re-spawning it lower to match the implementation row throws away the context that made continuing the right call. A second worker is ceremony. |
+| **Bounded** — an existing flow, no plan doc | The same worker may continue — **after its docs clear the sweep**, not at the moment it reports. Give it a worktree then, and it keeps its design tier: re-spawning it lower to match the implementation row throws away the context that made continuing the right call. A second worker is ceremony. It executes its own `*-PLAN.md` in that tree via `superpowers:executing-plans` — subagent-driven is allowed once the tree is its own. |
 | **Architectural** — new subsystem, or interfaces others depend on | Always splits. The decision doc returns to the coordinator, which writes one kickoff per slice. |
 
 A design that yields more than one slice splits regardless — the slices go to separate workers anyway.
@@ -149,7 +151,7 @@ Until a worker commits, no other worker runs `checkout`/`stash`/`reset` in that 
 
 - **Relay in.** On a backend with cross-session messaging the worker reports to you directly — that is what its kickoff tells it to do; only where the backend lacks it does the report come via the user. Update the queue row **in the same turn** — a decision you haven't written down is a decision that will be re-made. Re-read the queue immediately before editing it — you own it, but the user hand-edits it too.
 - **Relay out.** When a decision changes under a running worker, interrupt it immediately: *"COORDINATOR — STOP WORK, `<what changed>`. New authority: `<path>`."* **Edit the doc first, then send a bare pointer** — never restate the amended contract in the message body. A worker handed both builds from the prose, because it is right there, and you have re-created the recollection-instead-of-spec failure inside the correction itself. Don't wait for it to finish being wrong. **On a backend that can't interrupt you have no stop button** — so mark the row stale, refuse whatever that worker returns, and close it before dispatching the replacement. Accepting output built on withdrawn authority is the failure the interrupt was there to prevent, and it arrives looking like finished work. Where you cannot close it either — a subagent ends on its own schedule — the replacement must not inherit its paths: give the replacement its own paths — tree and branch for an implementer, and a distinct decision-doc filename for a design worker, which has no tree to isolate and would otherwise be writing the same `<name>-DECISION.md` as the worker you just abandoned. Whatever the stale one still writes then lands somewhere you have already decided to discard.
-- **New decision → new doc.** The design worker writes `<topic>-DECISION.md` with file:line for every claim. The queue row is the index; the doc is the spec a kickoff cites.
+- **New decision → new doc.** The design worker writes `<topic>-DECISION.md` with file:line for every claim, plus `<topic>-PLAN.md` where its flow reached writing-plans. The queue row is the index; the decision doc is the authority a kickoff cites, and the plan doc is what gets sliced into change lists.
 - **Sweep before the row flips.** See below. Nothing reaches DECIDED on the strength of its author's own report.
 - **Inventory.** Observe all workers periodically; close any whose charter is complete — or, where the backend has no close, mark the row CLOSED and stop citing that worker. A design worker's charter ends when its doc clears the sweep, not when it reports. Idle workers drift.
 - **Human actions.** Anything a worker got permission-denied on goes in the queue's "Human actions pending" list, not into a retry.

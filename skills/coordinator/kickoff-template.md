@@ -21,9 +21,10 @@ You are the `<name>` **<design | implementation | mechanical>** worker, dispatch
 **Design + sequencing are DECIDED — do not re-litigate.** Specs, in authority
 order:
 
-1. `<design-dir>/<name>-DECISION.md` — §4 is your change list; **read the
+1. `<design-dir>/<name>-DECISION.md` — why this design; **read the
    erratum before §2.3**.
-2. `<design-dir>/<plan>.md` — §1 (where this slice sits), §3 (verified facts).
+2. `<design-dir>/<plan>-PLAN.md` — §<slice> is your task list: execute those
+   tasks, in order, as written.
 3. `<design-dir>/COORDINATION.md` — rules, your queue row, and the **Ruled out**
    section. Read Ruled out before proposing anything.
 
@@ -88,11 +89,16 @@ do not make it, even a one-liner.
      block below is safe on every backend; none of its skills are restricted. -->
 ## Process
 
-*Implementation:* `<fully-qualified tdd skill>` per change; `<fully-qualified
-code-review skill>` on the diff before any commit. Resolve those ids on the
-machine the worker runs on — bare `tdd` and `code-review` can each match more
-than one skill, with different behaviour. Follow the repo's own CLAUDE.md conventions and test commands. Do not
-stage or commit until <user> approves a commit message.
+*Implementation:* run `superpowers:executing-plans` against your slice of the
+plan — `<design-dir>/<plan>.md` §<slice> is your task list; execute its tasks
+in order, exactly as written. Within it: `<fully-qualified tdd skill>` per
+task; `<fully-qualified code-review skill>` on the diff before any commit.
+Resolve those ids on the machine the worker runs on — bare `tdd` and
+`code-review` can each match more than one skill, with different behaviour.
+Follow the repo's own CLAUDE.md conventions and test commands. Do not stage or
+commit until <user> approves a commit message. Report to `<coordinator name>`
+once, at the end of the slice — earlier only for a blocker or a spec gap, not
+per-task progress.
 
 *Mechanical:* <direct instruction>; then <lint cmd>. No brainstorming and no
 design decisions — if the task turns out to need one, STOP and report.
@@ -109,12 +115,14 @@ only to `<design-dir>/`; repos are read-only to you.
 State brainstorming's classification (spike / bounded / architectural) in your
 report — it decides who implements.
 
-**When `writing-plans` asks you to pick subagent-driven or inline execution,
-the answer is neither.** Do not dispatch subagents; do not implement. Your
-decision doc IS the plan, and it comes back to the coordinator, which slices it
-into workers. Say so and stop. If the work is bounded, the coordinator may come
-back and hand you a worktree to implement it yourself — that call is theirs, not
-yours; wait for it.
+**When `writing-plans` asks you to pick subagent-driven or inline execution:
+persist and stop.** Write writing-plans' finished plan, unabridged — every
+task with its files, code sketches, and verification commands — to
+`<design-dir>/<name>-PLAN.md`, a separate file from the decision doc. Then
+stop: nothing executes here. Both docs come back to the coordinator, which
+slices the plan into workers. If the work is bounded, the coordinator may come
+back and hand you a worktree to execute your own plan (subagents allowed then,
+inside that tree only) — that call is theirs, not yours; wait for it.
 
 <!-- 6. DONE + REPORT -->
 ## Done
@@ -122,11 +130,19 @@ yours; wait for it.
 Done = <concrete criterion: "code-complete with tests green (`<test cmd>`)"> —
 **not** <what it explicitly excludes: deploy, flag flip, staging proof>.
 
-*Design workers:* deliverable is `<design-dir>/<name>-DECISION.md`, mirroring
-the other decision docs — problem, options with pros/cons, recommendation,
-slices, sequencing, **file:line for every factual claim**. Record <user>'s pick
-in the doc, but do not mark it DECIDED — that flip is the coordinator's, after
-the sweep below clears.
+*Design workers:* two deliverables —
+
+1. `<design-dir>/<name>-DECISION.md`, mirroring the other decision docs —
+   problem, options with pros/cons, recommendation, slices, sequencing,
+   **file:line for every factual claim**.
+2. `<design-dir>/<name>-PLAN.md` — writing-plans' output, unabridged: every
+   task with files, code sketches, verification commands. Never folded into
+   the decision doc; the decision doc has no slots for it and implementers
+   will be pointed at this file.
+
+Record <user>'s pick in the decision doc, but do not mark it DECIDED — that
+flip is the coordinator's, after the sweep below clears. The sweep covers both
+files.
 
 Reporting is not the end of your charter. Your doc goes through a
 contradiction sweep by a reader who is not you — claims re-checked against
