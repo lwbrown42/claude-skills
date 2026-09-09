@@ -90,7 +90,7 @@ do not make it, even a one-liner.
 ## Process
 
 *Implementation:* run `superpowers:executing-plans` against your slice of the
-plan — `<design-dir>/<plan>.md` §<slice> is your task list; execute its tasks
+plan — `<design-dir>/<plan>-PLAN.md` §<slice> is your task list; execute its tasks
 in order, exactly as written. Within it: `<fully-qualified tdd skill>` per
 task; `<fully-qualified code-review skill>` on the diff before any commit.
 Resolve those ids on the machine the worker runs on — bare `tdd` and
