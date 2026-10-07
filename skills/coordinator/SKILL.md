@@ -80,7 +80,9 @@ Slots 3 and 4 are what stop two workers writing the same file. Slot 2 is what st
 | Implementation | `sonnet` | `superpowers:executing-plans` against its slice of the `*-PLAN.md` — that drives `/tdd` per task; `/code-review` on the diff before any commit. **No brainstorming** — decided designs are not reopened. |
 | Mechanical / bulk | `haiku` | Direct instruction + lint. |
 
-The named tiers assume a coordinator on the top model. **The invariant is the ordering, not the names** — design > implementation > mechanical, none above the coordinator. Running lower yourself shifts the whole ladder down; it does not license a worker above you.
+**Run the coordinator on the Opus tier, not the top tier.** A coordinator idles between reports, so its prompt cache has usually expired when the next one lands, and each wake re-reads its whole context at the uncached input price. That per-wake cost scales with the model's input rate, and it recurs for days. The reasoning that needs the top tier happens in design workers and sweeps, not here.
+
+**The invariant is the ordering** — design > implementation > mechanical, none above the coordinator. A design worker may run *at* the coordinator's tier. With an Opus coordinator the table above holds as written: design `opus`, implementation `sonnet`, mechanical `haiku`.
 
 **No worker runs above the coordinator.** The coordinator carries the whole picture and needs the headroom; a worker carries one slice with a written spec.
 
@@ -99,7 +101,7 @@ Brainstorming announces its classification before it starts. Use it — it is st
 | Classification | Who implements |
 |---|---|
 | **Spike** — a feasibility question | Nothing to implement. Take the recommendation, close the worker. |
-| **Bounded** — an existing flow, no plan doc | The same worker may continue — **after its docs clear the sweep**, not at the moment it reports. Give it a worktree then, and it keeps its design tier: re-spawning it lower to match the implementation row throws away the context that made continuing the right call. A second worker is ceremony. It executes its own `*-PLAN.md` in that tree via `superpowers:executing-plans` — subagent-driven is allowed once the tree is its own. |
+| **Bounded** — an existing flow, one slice | The same worker may continue — **after its docs clear the sweep**, not at the moment it reports. Give it a worktree then, and it keeps its design tier: re-spawning it lower to match the implementation row throws away the context that made continuing the right call. A second worker is ceremony. It executes its own `*-PLAN.md` in that tree via `superpowers:executing-plans` — subagent-driven is allowed once the tree is its own. |
 | **Architectural** — new subsystem, or interfaces others depend on | Always splits. The decision doc returns to the coordinator, which writes one kickoff per slice. |
 
 A design that yields more than one slice splits regardless — the slices go to separate workers anyway.
@@ -193,7 +195,10 @@ Real yield: one sweep on one decision doc returned 8 contradictions, 5 stale cit
 
 **When you are the author, an amendment that decides something new goes to the user first.** Clarifying what was already decided is yours. Deciding what was never decided is not — and on the adopt-mid-design path nothing else checks you, since you wrote the doc, you write the amendment, and you flip the row. Say which of the two an amendment is, out loud, every time.
 
-**Amending a doc makes every kickoff citing it stale.** The amendment loop updates the authority doc and leaves the briefs pointing at the superseded version — the recollection-instead-of-spec failure, occurring inside the correction meant to prevent it. After an amendment lands, re-deliver a bare pointer to every worker whose kickoff cites that doc, and fix the kickoff files themselves.
+**Amending a doc makes every kickoff citing it stale.** The amendment loop updates the authority doc and leaves the briefs pointing at the superseded version — the recollection-instead-of-spec failure, occurring inside the correction meant to prevent it. After an amendment lands, fix every kickoff file citing that doc, then act on each worker by its state:
+
+- **Running** — one bare pointer. A clarification gets `Amended: <path> §N — re-read it before your next task.` Only an amendment that decided something new gets `COORDINATOR — STOP WORK`. The backend's delivery wait (herdr: `--until working`) is the confirmation; no follow-up read.
+- **Charter done (SHIPPED) or CLOSED** — no message. Waking it re-bills its whole context to re-check work that is already finished. If shipped work might not conform, add a queue row — `conformance vs amended §N — unowned` — and the user decides who checks it.
 
 **Re-check with the same sweeper.** It holds the findings it raised, so it can tell whether the amendment actually answers them rather than merely touching the same lines — observed doing exactly that. The cost is independence: a sweeper you vetted, then resumed, knows it was being tested, so its second pass is not blind. Take the context; dispatch a fresh reader instead when the amendment is large enough to be a new document, or when the original finding was about something that sweeper missed.
 

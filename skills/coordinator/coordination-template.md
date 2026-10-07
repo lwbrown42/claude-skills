@@ -39,14 +39,16 @@ the coordinator session. Rules:
   from your own position rather than copying: design → `<tier>`,
   implementation → `<tier>`, mechanical → `<tier>`.
 - In-worker process: design workers run `superpowers:brainstorming` **and**
-  `/grilling` + `/domain-modeling`; implementers run `/tdd` per change +
-  `/code-review` before commit (implementers do NOT brainstorm — decided
-  designs are not reopened).
+  `/grilling` + `/domain-modeling`; implementers run
+  `superpowers:executing-plans` against their slice of the `*-PLAN.md`, with
+  `/tdd` per task + `/code-review` before commit (implementers do NOT
+  brainstorm — decided designs are not reopened).
 - **Design workers do not execute their own plans.** At `writing-plans`'
-  subagent-driven-vs-inline gate the answer is neither: the decision doc returns
-  here and this queue is the execution handoff. Exception — brainstorming
-  classified the work **bounded**: the same worker may continue **once its doc
-  clears the sweep**, and gets a worktree at that point — not when it reports.
+  subagent-driven-vs-inline gate the answer is neither: the `*-DECISION.md` and
+  the `*-PLAN.md` both return here, and this queue slices the plan into workers.
+  Exception — brainstorming classified the work **bounded**: the same worker
+  executes its own `*-PLAN.md` **once both docs clear the sweep**, and gets a
+  worktree at that point — not when it reports.
 - **Current picture:** <if a worker produced a diagram or overview, link it
   here and hand that out; dated artifacts elsewhere are superseded. The
   coordinator does not author one — that is a worker's deliverable.>
