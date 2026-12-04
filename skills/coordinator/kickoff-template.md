@@ -14,6 +14,8 @@ workers always get it bare.
 You are the `<name>` **<design | implementation | mechanical>** worker, dispatched by
 `<coordinator name>`, the `<project>` coordinator.
 
+Project goal: <copy the queue's `Project goal:` line verbatim — the project goal this slice serves>
+
 <!-- 2. AUTHORITY — ordered, absolute paths, pointing at sections.
      Implementation workers get the "do not re-litigate" line and the DECISION.md at #1.
      Design workers get neither — that doc is their deliverable, so their list starts at

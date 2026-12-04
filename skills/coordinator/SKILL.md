@@ -47,7 +47,7 @@ Not nine questions scattered through the setup. Where your harness has a batched
 ### Then write
 
 1. Pick a design dir **outside every repo** (`~/<project>-design/`) — not because repos are for code, but because decision docs have to outlive the session and the checkout that produced them.
-2. Write `COORDINATION.md` there from `coordination-template.md`. It is the queue; put your name on its owner line.
+2. Write `COORDINATION.md` there from `coordination-template.md`. It is the queue; put your name on its owner line and fill its `Project goal:` line from the user's framing of the project.
 3. Fill the **authority order** line. Ordered, concrete, names the stale thing:
    `merged code > decision docs here > the original RFC (stale on X, Y)`
 4. Fill the queue table — one row per workstream, even the ones not starting.
@@ -63,7 +63,7 @@ That third clause is a real exception, not a loophole widening into one: it exis
 
 **A kickoff is a file** at `<design-dir>/<name>-kickoff.md`, containing these six slots in order. The message that starts the worker does nothing but point at it — with one concession: where `spawn delivers?` is yes the prompt is the only channel there will ever be, so it may also carry the two or three facts that make the worker stop safely if it never reads the file (its tree, and that a missing tree means stop). Never the scope, never the process. Those live in the file or they are recollection again.
 
-1. **Role** — "You are the `<name>` worker, dispatched by `<coordinator name>`, the `<project>` coordinator." Design or implementation, stated. Name the coordinator, not just the role — the worker reports back through it and may be asked to distinguish it from another.
+1. **Role** — "You are the `<name>` worker, dispatched by `<coordinator name>`, the `<project>` coordinator." Design or implementation, stated. Then a `Project goal:` line copied verbatim from the queue's. Name the coordinator, not just the role — the worker reports back through it and may be asked to distinguish it from another.
 2. **Authority** — numbered list of absolute paths, most-authoritative first, with what to read in each (`§4`, `read the erratum before §2.3`). Where a decision shipped without a doc, the authority is the merged PR — cite it and say what in it binds. For implementers: **"Design is DECIDED — do not re-litigate."**
 3. **Tree** — exact worktree path + branch. "This tree is yours alone; you touch no other tree."
 4. **Scope** — what's in, then an explicit **NOT yours** list naming the sibling worker that owns each excluded piece.

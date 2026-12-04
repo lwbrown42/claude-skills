@@ -1,5 +1,7 @@
 # <PROJECT> coordination
 
+Project goal: <one sentence — the outcome this project exists to deliver, in the user's terms>
+
 **This file is the coordinator's work queue.** Owned by `<coordinator name>`,
 the coordinator session. Rules:
 
