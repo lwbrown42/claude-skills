@@ -7,6 +7,7 @@ Personal [Claude Code](https://claude.com/claude-code) skills.
 | [coordinator](skills/coordinator/) | Work outgrew one session — parallel workstreams to hand off and track. |
 | [cas](skills/cas/) | Design/architecture/library-API decision in unfamiliar tech. |
 | [new-day](skills/new-day/) | Start of the workday in a resumed session — recap goal, objective, in-flight work. |
+| [murder-board](skills/murder-board/) | `/murder-board` before a real event — persona panel tries to kill your plan; you answer. |
 
 ## cas — consulting authoritative sources
 
@@ -42,6 +43,24 @@ live checks, never from memory alone. Read-only. Coordinators get the
 workstream view; single-purpose sessions get the narrow one. The goal comes
 from a `Project goal:` line the coordinator templates now carry.
 
+## murder-board
+
+**Inspired by** the murder boards in Marianne Bellotti's *Kill It With Fire*:
+a panel of experts that tries to kill a plan before a stressful event, so the
+presenter walks in with an answer for every question. "Murder boards build
+confidence because they are survived."
+
+`/murder-board` only (never self-triggers). Asks for the event, which needs
+a date or a named decider or the skill declines, plus the audience and the
+plan. It then seats 3–5 persona agents: the one who's seen this fail, the
+one who checks your numbers, and people from the real audience. Each seat
+attacks its own lane, judges your answers on accuracy, completeness and
+conciseness, and follows up until the answer holds or the thread is
+UNRESOLVED. The main session only routes: it prints seat lines and never
+coaches. A fresh grader writes a dossier of weak answers, lenient calls, your
+best answers verbatim, and open problems phrased as questions with no
+suggested fixes. Tests: [`tests/murder-board/`](tests/murder-board/).
+
 ## Install
 
 Symlink (or copy) into `~/.claude/skills/`:
@@ -50,4 +69,5 @@ Symlink (or copy) into `~/.claude/skills/`:
 ln -s "$PWD/skills/coordinator" ~/.claude/skills/coordinator
 ln -s "$PWD/skills/cas" ~/.claude/skills/cas
 ln -s "$PWD/skills/new-day" ~/.claude/skills/new-day
+ln -s "$PWD/skills/murder-board" ~/.claude/skills/murder-board
 ```
